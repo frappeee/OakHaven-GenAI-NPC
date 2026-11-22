@@ -115,6 +115,8 @@ public class PlayerController : MonoBehaviour
 
         OnHealthChanged?.Invoke(currentHP, maxHP);
         OnExpChanged?.Invoke(experience, ExpToNextLevel);
+
+        // vcam.Follow = GameObject.FindWithTag("Player").transform;
     }
 
     private void Update()
