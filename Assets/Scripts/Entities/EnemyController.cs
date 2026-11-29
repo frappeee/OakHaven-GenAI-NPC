@@ -1,10 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
 /// Enemy class based on Class Diagram Gambar 3.5.
 /// Handles enemy health, player detection, melee attacks, and EXP distribution upon death.
-/// </summary>
+
 [RequireComponent(typeof(Collider2D))]
 public class EnemyController : MonoBehaviour
 {
@@ -133,7 +132,6 @@ public class EnemyController : MonoBehaviour
 
     protected virtual IEnumerator RespawnRoutine()
     {
-        // Hide and disable collider during respawn cooldown
         Collider2D col = GetComponent<Collider2D>();
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
 
@@ -142,7 +140,6 @@ public class EnemyController : MonoBehaviour
 
         yield return new WaitForSeconds(respawnTime);
 
-        // Reset state & respawn
         transform.position = initialPosition;
         currentHP = maxHP;
         isDead = false;

@@ -24,7 +24,7 @@ public class DialogueSystem : MonoBehaviour
         {
             if (instance == null)
             {
-                // Finds DialogueSystem even if DialogueCanvas starts inactive in the Hierarchy
+                // finds DialogueSystem even if DialogueCanvas starts inactive in the Hierarchy
                 instance = FindObjectOfType<DialogueSystem>(true);
             }
             return instance;

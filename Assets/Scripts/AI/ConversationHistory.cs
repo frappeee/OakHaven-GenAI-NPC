@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
 /// Manages multi-turn conversation memory between player and NPC (Class Diagram Gambar 3.6).
 /// Designed with a strict sliding window (TrimHistory) to conserve shared memory on Integrated Graphics.
-/// </summary>
+
 [Serializable]
 public class ConversationHistory
 {
@@ -16,7 +15,7 @@ public class ConversationHistory
     public int maxTokenWindow = 1024;
 
     [SerializeField]
-    public int maxTurns = 4; // 2 round-trips: keeps token usage minimal for APU/integrated graphics
+    public int maxTurns = 4;
 
     public void Append(string role, string content)
     {
