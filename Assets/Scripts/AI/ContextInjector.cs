@@ -38,6 +38,16 @@ public class ContextInjector : MonoBehaviour
         }
 
         LoadLoreDatabase();
+        SyncFromGameManager();
+    }
+
+    private void SyncFromGameManager()
+    {
+        if (GameManager.Instance != null)
+        {
+            worldState.playerLevel = GameManager.Instance.playerLevel;
+            worldState.bossDefeated = GameManager.Instance.bossDefeated;
+        }
     }
 
     public void LoadLoreDatabase()
@@ -75,6 +85,8 @@ public class ContextInjector : MonoBehaviour
     /// Builds the system prompt injecting both general and role specific lore based on knowledge tags and current game state
     public string BuildSystemPrompt(string npcName, string npcRole, List<string> knowledgeTags = null)
     {
+        SyncFromGameManager();
+
         if (loreDatabase == null || loreDatabase.worldFacts == null || loreDatabase.worldFacts.Count == 0)
         {
             LoadLoreDatabase();

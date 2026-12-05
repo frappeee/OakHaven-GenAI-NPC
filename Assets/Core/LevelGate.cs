@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// Implementation for Scene 3 or The Forest Gate/Level Check (GDD & Gambar 3.1 Flowchart)
 /// Preventing the player from entering the boss arena until level 5
@@ -12,6 +13,18 @@ public class LevelGate : MonoBehaviour
 
     public bool IsPlayerAtGate { get; private set; }
 
+    private bool isTransitioning = false;
+    private bool showedDialogueFallback = false;
+
+    private void Awake()
+    {
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null)
+        {
+            col.isTrigger = true;
+        }
+    }
+
     private void Start()
     {
         UpdateGateStatus();
@@ -19,7 +32,7 @@ public class LevelGate : MonoBehaviour
 
     public void UpdateGateStatus()
     {
-        bool isUnlocked = GameManager.Instance != null && GameManager.Instance.CheckLevelGate();
+        bool isUnlocked = GameManager.Instance != null && GameManager.Instance.playerLevel >= requiredLevel;
         if (lockedBarrierVisual != null)
         {
             lockedBarrierVisual.SetActive(!isUnlocked);
@@ -41,31 +54,64 @@ public class LevelGate : MonoBehaviour
         if (other.GetComponentInParent<PlayerController>() != null)
         {
             IsPlayerAtGate = false;
+            if (showedDialogueFallback && DialogueSystem.Instance != null)
+            {
+                DialogueSystem.Instance.Hide();
+                showedDialogueFallback = false;
+            }
         }
     }
 
     public bool AttemptPassThrough(PlayerController player)
     {
-        if (player == null) return false;
+        if (player == null || isTransitioning)
+            return false;
 
-        if (player.Level >= requiredLevel)
+        int currentLevel = Mathf.Max(
+            player.Level,
+            GameManager.Instance != null ? GameManager.Instance.playerLevel : 1
+        );
+
+        if (currentLevel >= requiredLevel)
         {
-            Debug.Log($"[LevelGate] Access Granted: Player is Level {player.Level}. Transitioning to {bossSceneName}.");
+            if (!Application.CanStreamedLevelBeLoaded(bossSceneName))
+            {
+                Debug.LogError(
+                    $"[LevelGate] Scene '{bossSceneName}' cannot be loaded. Add it to File > Build Settings."
+                );
+                return false;
+            }
+
+            isTransitioning = true;
+            player.SetMovementLock(true);
+            Debug.Log($"[LevelGate] Access Granted: Player is Level {currentLevel}. Transitioning to {bossSceneName}.");
+
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.LoadScene(bossSceneName);
+            }
+            else
+            {
+                SceneManager.LoadScene(bossSceneName);
             }
             return true;
         }
         else
         {
-            Debug.LogWarning($"[LevelGate] Access Denied: Player is Level {player.Level}. Required: Level {requiredLevel}.");
+            string lockedMessage =
+                $"The Forest Gate is sealed. You are Level {currentLevel}. Reach Level {requiredLevel} to enter!";
+            Debug.LogWarning($"[LevelGate] Access Denied: {lockedMessage}");
+
             if (DialogueSystem.Instance != null)
             {
-                DialogueSystem.Instance.ShowFallback($"The Forest Gate is sealed. You are Level {player.Level}. You must reach Level {requiredLevel} to enter!");
+                DialogueSystem.Instance.ShowFallback(lockedMessage);
+                showedDialogueFallback = true;
+            }
+            else if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ShowStatusBanner(lockedMessage, 3.5f);
             }
             return false;
         }
     }
 }
-

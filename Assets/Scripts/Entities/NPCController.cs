@@ -92,6 +92,11 @@ public class NPCController : MonoBehaviour
     {
         isGenerating = true;
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetGameState(GameState.Dialogue);
+        }
+
         if (nearbyPlayer != null)
         {
             lockedPlayer = nearbyPlayer;
@@ -198,6 +203,11 @@ public class NPCController : MonoBehaviour
         if (DialogueSystem.Instance != null)
         {
             DialogueSystem.Instance.Hide();
+        }
+
+        if (GameManager.Instance != null && GameManager.Instance.gameState == GameState.Dialogue)
+        {
+            GameManager.Instance.SetGameState(GameState.Playing);
         }
 
         UnlockPlayer();

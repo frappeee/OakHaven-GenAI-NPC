@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -70,6 +71,9 @@ public class PlayerController : MonoBehaviour
 
     private Rigidbody2D rb;
     private Animator animator;
+    private SpriteRenderer spriteRenderer;
+    private Color baseSpriteColor = Color.white;
+    private Coroutine hitFlashCoroutine;
     private Vector2 moveInput;
     private Vector2 lastFacingDirection = Vector2.down;
 
@@ -77,6 +81,11 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
+        if (spriteRenderer != null)
+        {
+            baseSpriteColor = spriteRenderer.color;
+        }
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -99,14 +108,28 @@ public class PlayerController : MonoBehaviour
 
     private void Start()
     {
-        // Sync initial state with ContextInjector & GameManager
+        // Restore persistent run stats across scene transitions (or seed GameManager on first load)
+        if (GameManager.Instance != null)
+        {
+            if (GameManager.Instance.hasSavedPlayerStats)
+            {
+                level = GameManager.Instance.playerLevel;
+                experience = GameManager.Instance.playerExperience;
+                maxHP = GameManager.Instance.playerMaxHP;
+                currentHP = GameManager.Instance.playerCurrentHP > 0
+                    ? Mathf.Min(GameManager.Instance.playerCurrentHP, maxHP)
+                    : maxHP;
+                attackDamage = GameManager.Instance.playerAttackDamage;
+            }
+            else
+            {
+                GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
+            }
+        }
+
         if (ContextInjector.Instance != null)
         {
             ContextInjector.Instance.UpdatePlayerLevel(level);
-        }
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.SetPlayerLevel(level);
         }
         if (UIManager.Instance != null)
         {
@@ -115,6 +138,7 @@ public class PlayerController : MonoBehaviour
 
         OnHealthChanged?.Invoke(currentHP, maxHP);
         OnExpChanged?.Invoke(experience, ExpToNextLevel);
+        OnLevelUpEvent?.Invoke(level);
 
         // vcam.Follow = GameObject.FindWithTag("Player").transform;
     }
@@ -123,6 +147,20 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead)
             return;
+
+        if (
+            GameManager.Instance != null
+            && (
+                GameManager.Instance.gameState == GameState.GameOver
+                || GameManager.Instance.gameState == GameState.Victory
+            )
+        )
+        {
+            moveInput = Vector2.zero;
+            if (animator != null)
+                animator.SetFloat("Speed", 0f);
+            return;
+        }
 
         // NPC Interaction Trigger
         if (Input.GetKeyDown(interactKey) && nearbyNPC != null)
@@ -223,6 +261,19 @@ public class PlayerController : MonoBehaviour
 
         currentHP = Mathf.Max(0, currentHP - amount);
         Debug.Log($"[PlayerController] Took {amount} damage. Current HP: {currentHP}/{maxHP}");
+
+        if (spriteRenderer != null)
+        {
+            if (hitFlashCoroutine != null)
+                StopCoroutine(hitFlashCoroutine);
+            hitFlashCoroutine = StartCoroutine(HitFlashRoutine());
+        }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
+        }
+
         OnHealthChanged?.Invoke(currentHP, maxHP);
 
         if (UIManager.Instance != null)
@@ -234,6 +285,17 @@ public class PlayerController : MonoBehaviour
         {
             Die();
         }
+    }
+
+    private IEnumerator HitFlashRoutine()
+    {
+        spriteRenderer.color = new Color(1f, 0.35f, 0.35f, 1f);
+        yield return new WaitForSeconds(0.12f);
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = baseSpriteColor;
+        }
+        hitFlashCoroutine = null;
     }
 
     /// <summary>
@@ -250,6 +312,11 @@ public class PlayerController : MonoBehaviour
         while (experience >= ExpToNextLevel)
         {
             LevelUp();
+        }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
         }
 
         OnExpChanged?.Invoke(experience, ExpToNextLevel);
@@ -292,7 +359,7 @@ public class PlayerController : MonoBehaviour
         }
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.SetPlayerLevel(level);
+            GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
         }
 
         OnHealthChanged?.Invoke(currentHP, maxHP);
