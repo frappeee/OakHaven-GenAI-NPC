@@ -1,0 +1,928 @@
+fileFormatVersion: 2
+guid: f556b67f83b508e40a3f983404600716
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 150
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1403
+        width: 566
+        height: 388
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20b0c30a9ba9aca4aa8de316f086a57e
+      internalID: 2131221766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_1
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 1742
+        width: 6
+        height: 20
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d42fa46d2a1cefa42ab8eef636d2a143
+      internalID: 1824983914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_2
+      rect:
+        serializedVersion: 2
+        x: 2250
+        y: 1740
+        width: 8
+        height: 22
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a44a7f4aab33df4b97430ee1e8bfab4
+      internalID: 1425631180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_3
+      rect:
+        serializedVersion: 2
+        x: 2307
+        y: 1732
+        width: 17
+        height: 34
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 023d24e31cf9f1f48ac6e5241e527ac0
+      internalID: -212254880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1662
+        width: 30
+        height: 22
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64bd810f4e4168e43b9d6dbbda633bf7
+      internalID: 403500208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_5
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 1404
+        width: 548
+        height: 329
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 274fb197e2b215449a736aa609b808bc
+      internalID: 1887055369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_6
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 1406
+        width: 549
+        height: 327
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f73a2c01fb94af347928804863b430a5
+      internalID: -1993927047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_7
+      rect:
+        serializedVersion: 2
+        x: 1825
+        y: 1405
+        width: 574
+        height: 328
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f4d60a338f2e7c499cba2fd213da940
+      internalID: -1023536228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_8
+      rect:
+        serializedVersion: 2
+        x: 2388
+        y: 1600
+        width: 11
+        height: 20
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90238a187d7affb4ba8ecf06d5d0c83a
+      internalID: -716571904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1548
+        width: 16
+        height: 12
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9f7bf944b305d44da7e620ba23df404
+      internalID: 743808350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1218
+        width: 11
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74ef865031813e3499e6bb30ab3b80ea
+      internalID: 1972301831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_11
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 956
+        width: 573
+        height: 336
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 698b136644a79094aa89acd81686bef7
+      internalID: -235790023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_12
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 974
+        width: 550
+        height: 318
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7cc8b00ec6b63f41a75210ab15e162a
+      internalID: -1169989437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_13
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 973
+        width: 552
+        height: 319
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b5806264d8a1ba4993f5af5cf17cc79
+      internalID: -2126923453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_14
+      rect:
+        serializedVersion: 2
+        x: 1825
+        y: 972
+        width: 550
+        height: 320
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 233646351637ce9488087dc9b17a767e
+      internalID: -439220704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_15
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1192
+        width: 10
+        height: 6
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6621d105ffb203b4ea9956fc32a35c0d
+      internalID: -1257224780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_16
+      rect:
+        serializedVersion: 2
+        x: 2386
+        y: 1186
+        width: 13
+        height: 9
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9307dc49c9b7d2849b18e0db5316ac3b
+      internalID: -84801319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_17
+      rect:
+        serializedVersion: 2
+        x: 1778
+        y: 1161
+        width: 24
+        height: 7
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3edbcb1286f8ee941842a6bc0ad1fbff
+      internalID: -169235302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_18
+      rect:
+        serializedVersion: 2
+        x: 2378
+        y: 1161
+        width: 22
+        height: 11
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee0fccf76dcaf8240be2787345923604
+      internalID: 1259327716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_19
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1132
+        width: 7
+        height: 6
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b46d7b62bbbc2a41ae1df3362b0887d
+      internalID: 844511937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_20
+      rect:
+        serializedVersion: 2
+        x: 2250
+        y: 960
+        width: 6
+        height: 8
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 072d4c0e341154c4680f441e77581f4f
+      internalID: 959413994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_21
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 696
+        width: 5
+        height: 22
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9353bb58c7ff9d4ab9018b418456e04
+      internalID: -2025074103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_22
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 500
+        width: 690
+        height: 310
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a9948366cd39534fa143dae811d0ecd
+      internalID: -2072901789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_23
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 500
+        width: 723
+        height: 341
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bc14dc49778383429125247c6bc7b5b
+      internalID: 932914974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_24
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 502
+        width: 650
+        height: 316
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b466d78d5b98eeb4fae2768be5d832a5
+      internalID: 23205287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_25
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 650
+        width: 4
+        height: 4
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07d88626c3354148993a471a914d3de
+      internalID: -1718016488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_26
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 622
+        width: 4
+        height: 4
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 357da0adc457cf841b5e6049c98870b4
+      internalID: -1262617942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_27
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 478
+        width: 14
+        height: 10
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14ba95b05b2fee844bc91dbcf452fdd8
+      internalID: 1070476531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_28
+      rect:
+        serializedVersion: 2
+        x: 2129
+        y: 476
+        width: 30
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3899539cd307f5342926f7701f00fe37
+      internalID: -894923983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_29
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 0
+        width: 647
+        height: 427
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eabada3f9be878d40bf38497388e40c5
+      internalID: 119648372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_30
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 424
+        width: 13
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a69e0a61f0d4a74697526ad2491d4aa
+      internalID: 88722889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_31
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 218
+        width: 11
+        height: 20
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 112effbfe89709b49b2dd87e581ef003
+      internalID: -1375987789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_32
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 0
+        width: 695
+        height: 339
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 359f4e44e13178f47a99b4bec1d78529
+      internalID: 1924575254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_33
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 202
+        width: 10
+        height: 11
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 142157507edafe447bc4180ffbda3a8b
+      internalID: 839235246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_34
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 170
+        width: 7
+        height: 9
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dca0d4e2da67da4c96a981dbd30a017
+      internalID: -925545407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_35
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 54
+        width: 7
+        height: 63
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 316f53692d300d342b92063d8c125eed
+      internalID: -1717917825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lesser_wolf_sprite_36
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 0
+        width: 19
+        height: 6
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b6ac719d809a104e883784fff935884
+      internalID: 996577068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      lesser_wolf_sprite_0: 2131221766
+      lesser_wolf_sprite_1: 1824983914
+      lesser_wolf_sprite_10: 1972301831
+      lesser_wolf_sprite_11: -235790023
+      lesser_wolf_sprite_12: -1169989437
+      lesser_wolf_sprite_13: -2126923453
+      lesser_wolf_sprite_14: -439220704
+      lesser_wolf_sprite_15: -1257224780
+      lesser_wolf_sprite_16: -84801319
+      lesser_wolf_sprite_17: -169235302
+      lesser_wolf_sprite_18: 1259327716
+      lesser_wolf_sprite_19: 844511937
+      lesser_wolf_sprite_2: 1425631180
+      lesser_wolf_sprite_20: 959413994
+      lesser_wolf_sprite_21: -2025074103
+      lesser_wolf_sprite_22: -2072901789
+      lesser_wolf_sprite_23: 932914974
+      lesser_wolf_sprite_24: 23205287
+      lesser_wolf_sprite_25: -1718016488
+      lesser_wolf_sprite_26: -1262617942
+      lesser_wolf_sprite_27: 1070476531
+      lesser_wolf_sprite_28: -894923983
+      lesser_wolf_sprite_29: 119648372
+      lesser_wolf_sprite_3: -212254880
+      lesser_wolf_sprite_30: 88722889
+      lesser_wolf_sprite_31: -1375987789
+      lesser_wolf_sprite_32: 1924575254
+      lesser_wolf_sprite_33: 839235246
+      lesser_wolf_sprite_34: -925545407
+      lesser_wolf_sprite_35: -1717917825
+      lesser_wolf_sprite_36: 996577068
+      lesser_wolf_sprite_4: 403500208
+      lesser_wolf_sprite_5: 1887055369
+      lesser_wolf_sprite_6: -1993927047
+      lesser_wolf_sprite_7: -1023536228
+      lesser_wolf_sprite_8: -716571904
+      lesser_wolf_sprite_9: 743808350
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
