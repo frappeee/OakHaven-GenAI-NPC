@@ -95,7 +95,7 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2325158905715691130}
-  m_BodyType: 0
+  m_BodyType: 1
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
@@ -146,8 +146,8 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.6602587}
-  m_Size: {x: 2.2294555, y: 1.2056173}
+  m_Offset: {x: -0.00000001596461, y: 0.8660794}
+  m_Size: {x: 2.2294557, y: 1.6172637}
   m_Direction: 1
 --- !u!114 &2460375689575561361
 MonoBehaviour:
@@ -164,9 +164,9 @@ MonoBehaviour:
   maxHP: 50
   currentHP: 50
   attackDamage: 10
-  expReward: 30
+  expReward: 100
   moveSpeed: 2
-  detectionRange: 5
+  detectionRange: 7
   attackRange: 1
   attackCooldown: 1.2
   respawns: 1

@@ -99,6 +99,11 @@ public class UIManager : MonoBehaviour
         if (targetPlayer == null)
             return;
 
+        if (hpFillImage == null || expFillImage == null || levelText == null)
+        {
+            AutoFindUIReferences();
+        }
+
         UnbindPlayer();
 
         player = targetPlayer;

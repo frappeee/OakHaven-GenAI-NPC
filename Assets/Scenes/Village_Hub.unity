@@ -69178,7 +69178,7 @@ MonoBehaviour:
   level: 1
   experience: 0
   attackDamage: 25
-  attackCooldown: 0.35
+  attackCooldown: 0.6
   attackRange: 0.8
   attackPoint: {fileID: 0}
   enemyLayers:

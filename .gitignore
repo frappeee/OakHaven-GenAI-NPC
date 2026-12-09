@@ -27,6 +27,7 @@ ExportedObj/
 *.opendb
 *.VC.db
 .todo.txt
+*.agents
 
 # OS generated files
 .DS_Store

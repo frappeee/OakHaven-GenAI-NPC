@@ -29,11 +29,18 @@ public class EnemyController : MonoBehaviour
 
     protected Transform playerTransform;
     protected PlayerController playerController;
+    protected Rigidbody2D rb;
+    protected Collider2D bodyCollider;
     protected SpriteRenderer spriteRenderer;
     protected Color baseSpriteColor = Color.white;
     protected float lastAttackTime = -99f;
     protected bool isDead = false;
     protected Vector3 initialPosition;
+    protected Vector2 chaseDirection = Vector2.zero;
+
+    private ContactFilter2D obstacleFilter;
+    private readonly RaycastHit2D[] castHits = new RaycastHit2D[8];
+    private readonly Collider2D[] overlapHits = new Collider2D[8];
 
     private GameObject hpBarRoot;
     private Transform hpBarFillTransform;
@@ -51,6 +58,24 @@ public class EnemyController : MonoBehaviour
     {
         currentHP = maxHP;
         initialPosition = transform.position;
+        rb = GetComponent<Rigidbody2D>();
+        bodyCollider = GetComponent<Collider2D>();
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.velocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+        }
+
+        obstacleFilter = new ContactFilter2D
+        {
+            useTriggers = false,
+            useLayerMask = true
+        };
+        obstacleFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+
         spriteRenderer = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
         if (spriteRenderer != null)
         {
@@ -80,6 +105,8 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void Update()
     {
+        chaseDirection = Vector2.zero;
+
         if (isDead) return;
 
         if (GameManager.Instance != null && GameManager.Instance.gameState != GameState.Playing)
@@ -101,8 +128,13 @@ public class EnemyController : MonoBehaviour
             if (distance > attackRange)
             {
                 // Chase player
-                Vector2 dir = (playerTransform.position - transform.position).normalized;
-                transform.position += (Vector3)(dir * moveSpeed * Time.deltaTime);
+                Vector2 dir = ((Vector2)(playerTransform.position - transform.position)).normalized;
+                chaseDirection = dir;
+
+                if (rb == null)
+                {
+                    transform.position += (Vector3)(dir * moveSpeed * Time.deltaTime);
+                }
 
                 if (spriteRenderer != null && Mathf.Abs(dir.x) > 0.01f)
                 {
@@ -118,6 +150,187 @@ public class EnemyController : MonoBehaviour
                 }
             }
         }
+    }
+
+    protected virtual void FixedUpdate()
+    {
+        if (rb == null || isDead)
+            return;
+
+        if (GameManager.Instance != null && GameManager.Instance.gameState != GameState.Playing)
+            return;
+
+        Vector2 nextPosition = rb.position;
+
+        if (chaseDirection != Vector2.zero)
+        {
+            float step = moveSpeed * Time.fixedDeltaTime;
+            nextPosition += ComputeSafeMove(chaseDirection, step);
+        }
+
+        ResolveEnemyOverlaps(ref nextPosition);
+
+        if (nextPosition != rb.position)
+        {
+            rb.MovePosition(nextPosition);
+        }
+    }
+
+    private Vector2 ComputeSafeMove(Vector2 desiredDir, float step)
+    {
+        if (TryCastMove(desiredDir, step, blockEnemies: true, out float allowedDist, out Vector2 hitNormal, out bool hitEnemy))
+        {
+            return desiredDir * step;
+        }
+
+        Vector2 totalMove = Vector2.zero;
+        if (allowedDist > 0.0001f)
+        {
+            totalMove += desiredDir * allowedDist;
+        }
+
+        float remaining = step - allowedDist;
+        if (remaining <= 0.0001f)
+            return totalMove;
+
+        // Project movement onto the surface tangent so the enemy slides around walls and other enemies
+        Vector2 slideDir = desiredDir - Vector2.Dot(desiredDir, hitNormal) * hitNormal;
+        if (slideDir.sqrMagnitude < 0.01f && hitEnemy)
+        {
+            // Head-on with another enemy: flank consistently around it
+            Vector2 perp = new Vector2(-hitNormal.y, hitNormal.x);
+            slideDir = (GetInstanceID() % 2 == 0) ? perp : -perp;
+        }
+
+        if (slideDir.sqrMagnitude > 0.0001f)
+        {
+            slideDir.Normalize();
+            float slideStep = remaining * (hitEnemy ? 0.85f : Mathf.Clamp01(Vector2.Dot(desiredDir, slideDir) + 0.5f));
+            if (TryCastMove(slideDir, slideStep, blockEnemies: true, out float slideAllowed, out _, out _))
+            {
+                totalMove += slideDir * slideStep;
+            }
+            else if (slideAllowed > 0.0001f)
+            {
+                totalMove += slideDir * slideAllowed;
+            }
+        }
+
+        return totalMove;
+    }
+
+    private void ResolveEnemyOverlaps(ref Vector2 nextPosition)
+    {
+        if (bodyCollider == null || !bodyCollider.enabled)
+            return;
+
+        int overlapCount = bodyCollider.OverlapCollider(obstacleFilter, overlapHits);
+        for (int i = 0; i < overlapCount; i++)
+        {
+            Collider2D other = overlapHits[i];
+            if (other == null || other == bodyCollider || other.isTrigger)
+                continue;
+
+            EnemyController otherEnemy = other.GetComponentInParent<EnemyController>();
+            if (otherEnemy == null || otherEnemy == this || otherEnemy.IsDead)
+                continue;
+
+            ColliderDistance2D dist = bodyCollider.Distance(other);
+            if (!dist.isOverlapped || dist.distance >= -0.001f)
+                continue;
+
+            Vector2 pushDir = (Vector2)(bodyCollider.bounds.center - other.bounds.center);
+            if (pushDir.sqrMagnitude < 0.0001f)
+            {
+                pushDir = GetInstanceID() > otherEnemy.GetInstanceID() ? Vector2.right : Vector2.left;
+            }
+            else
+            {
+                pushDir.Normalize();
+            }
+
+            float pushDist = (-dist.distance) * 0.5f;
+            if (TryCastMove(pushDir, pushDist, blockEnemies: false, out float allowedDist, out _, out _))
+            {
+                nextPosition += pushDir * pushDist;
+            }
+            else if (allowedDist > 0.0001f)
+            {
+                nextPosition += pushDir * allowedDist;
+            }
+        }
+    }
+
+    private bool TryCastMove(
+        Vector2 dir,
+        float distance,
+        bool blockEnemies,
+        out float allowedDistance,
+        out Vector2 blockingNormal,
+        out bool blockedByEnemy
+    )
+    {
+        const float skinWidth = 0.01f;
+        allowedDistance = distance;
+        blockingNormal = Vector2.zero;
+        blockedByEnemy = false;
+
+        int hitCount = rb.Cast(dir, obstacleFilter, castHits, distance + skinWidth);
+        bool blocked = false;
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            RaycastHit2D hit = castHits[i];
+            if (hit.collider == null || hit.collider.isTrigger)
+                continue;
+
+            bool isStaticObstacle = hit.rigidbody == null || hit.rigidbody.bodyType == RigidbodyType2D.Static;
+            EnemyController hitEnemyComp = blockEnemies ? hit.collider.GetComponentInParent<EnemyController>() : null;
+            bool isOtherEnemy = hitEnemyComp != null && hitEnemyComp != this && !hitEnemyComp.IsDead;
+
+            if (!isStaticObstacle && !isOtherEnemy)
+                continue;
+
+            // When starting in contact/overlap (distance == 0), Box2D sets hit.normal = -dir for any cast
+            // direction, which would falsely block moving AWAY from the obstacle. Compute the true outward normal.
+            Vector2 surfaceNormal = hit.normal;
+            if (hit.distance <= 0.0001f && bodyCollider != null)
+            {
+                Vector2 myCenter = bodyCollider.bounds.center;
+                if (isOtherEnemy)
+                {
+                    Vector2 away = myCenter - (Vector2)hit.collider.bounds.center;
+                    if (away.sqrMagnitude > 0.0001f)
+                    {
+                        surfaceNormal = away.normalized;
+                    }
+                }
+                else
+                {
+                    Vector2 closest = hit.collider.ClosestPoint(myCenter);
+                    Vector2 away = myCenter - closest;
+                    if (away.sqrMagnitude > 0.0001f)
+                    {
+                        surfaceNormal = away.normalized;
+                    }
+                }
+            }
+
+            // Only block if moving INTO the surface, never when moving away or parallel
+            if (Vector2.Dot(dir, surfaceNormal) >= -0.01f)
+                continue;
+
+            float safeDist = Mathf.Max(0f, hit.distance - skinWidth);
+            if (!blocked || safeDist < allowedDistance)
+            {
+                blocked = true;
+                allowedDistance = safeDist;
+                blockingNormal = surfaceNormal;
+                blockedByEnemy = isOtherEnemy;
+            }
+        }
+
+        return !blocked;
     }
 
     public virtual void TakeDamage(int amount)
@@ -187,6 +400,12 @@ public class EnemyController : MonoBehaviour
         yield return new WaitForSeconds(respawnTime);
 
         transform.position = initialPosition;
+        if (rb != null)
+        {
+            rb.position = initialPosition;
+            rb.velocity = Vector2.zero;
+        }
+        chaseDirection = Vector2.zero;
         currentHP = maxHP;
         isDead = false;
         UpdateHealthBar();

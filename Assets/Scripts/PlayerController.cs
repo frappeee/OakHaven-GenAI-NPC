@@ -34,7 +34,13 @@ public class PlayerController : MonoBehaviour
 
     [Header("Combat Settings")]
     [SerializeField]
-    private float attackCooldown = 0.35f;
+    private float attackCooldown = 0.6f;
+
+    [SerializeField]
+    private float attackHitDelay = 0.15f;
+
+    [SerializeField]
+    private float attackStopDelay = 0.15f;
 
     [SerializeField]
     private float attackRange = 0.8f;
@@ -45,6 +51,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField]
     private LayerMask enemyLayers = default;
     private float lastAttackTime = -99f;
+    private bool isAttacking = false;
+    private Coroutine attackCoroutine;
     private bool isDead = false;
 
     [Header("Level Up Feedback (GDD Section 3.3.2.3)")]
@@ -116,14 +124,21 @@ public class PlayerController : MonoBehaviour
                 level = GameManager.Instance.playerLevel;
                 experience = GameManager.Instance.playerExperience;
                 maxHP = GameManager.Instance.playerMaxHP;
-                currentHP = GameManager.Instance.playerCurrentHP > 0
-                    ? Mathf.Min(GameManager.Instance.playerCurrentHP, maxHP)
-                    : maxHP;
+                currentHP =
+                    GameManager.Instance.playerCurrentHP > 0
+                        ? Mathf.Min(GameManager.Instance.playerCurrentHP, maxHP)
+                        : maxHP;
                 attackDamage = GameManager.Instance.playerAttackDamage;
             }
             else
             {
-                GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
+                GameManager.Instance.SavePlayerStats(
+                    level,
+                    experience,
+                    maxHP,
+                    currentHP,
+                    attackDamage
+                );
             }
         }
 
@@ -168,17 +183,18 @@ public class PlayerController : MonoBehaviour
             nearbyNPC.OnInteractKeyPressed();
         }
 
-        // Combat Swing (Left Mouse Click per GDD Section 3.3.2.3)
+        // Combat Swing (Left Mouse Click)
         if (
             Input.GetMouseButtonDown(0)
             && !isMovementLocked
+            && !isAttacking
             && Time.time >= lastAttackTime + attackCooldown
         )
         {
             Attack();
         }
 
-        if (isMovementLocked)
+        if (isMovementLocked || isAttacking)
         {
             moveInput = Vector2.zero;
             animator.SetFloat("Speed", 0f);
@@ -193,7 +209,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isDead)
+        if (isDead || isAttacking)
         {
             rb.velocity = Vector2.zero;
             return;
@@ -223,32 +239,63 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     public void Attack()
     {
+        if (isAttacking || isDead)
+            return;
+
         lastAttackTime = Time.time;
 
         // Trigger attack animation if available in controller
         animator.SetTrigger("Attack");
 
-        // Determine center of attack hitbox
-        Vector2 attackOrigin =
-            attackPoint != null
-                ? (Vector2)attackPoint.position
-                : (Vector2)transform.position + (lastFacingDirection * 0.6f);
+        attackCoroutine = StartCoroutine(AttackRoutine());
+    }
 
-        // Detect all enemies within attack range
-        Collider2D[] hits =
-            enemyLayers != 0
-                ? Physics2D.OverlapCircleAll(attackOrigin, attackRange, enemyLayers)
-                : Physics2D.OverlapCircleAll(attackOrigin, attackRange);
+    private IEnumerator AttackRoutine()
+    {
+        isAttacking = true;
+        moveInput = Vector2.zero;
+        if (rb != null)
+            rb.velocity = Vector2.zero;
+        if (animator != null)
+            animator.SetFloat("Speed", 0f);
 
-        foreach (Collider2D hit in hits)
+        if (attackHitDelay > 0f)
         {
-            EnemyController enemy = hit.GetComponentInParent<EnemyController>();
-            if (enemy != null && !enemy.IsDead)
+            yield return new WaitForSeconds(attackHitDelay);
+        }
+
+        if (!isDead && !isMovementLocked)
+        {
+            // Determine center of attack hitbox
+            Vector2 attackOrigin =
+                attackPoint != null
+                    ? (Vector2)attackPoint.position
+                    : (Vector2)transform.position + (lastFacingDirection * 0.6f);
+
+            // Detect all enemies within attack range
+            Collider2D[] hits =
+                enemyLayers != 0
+                    ? Physics2D.OverlapCircleAll(attackOrigin, attackRange, enemyLayers)
+                    : Physics2D.OverlapCircleAll(attackOrigin, attackRange);
+
+            foreach (Collider2D hit in hits)
             {
-                Debug.Log($"[PlayerController] Hit {enemy.name} for {attackDamage} damage.");
-                enemy.TakeDamage((int)attackDamage);
+                EnemyController enemy = hit.GetComponentInParent<EnemyController>();
+                if (enemy != null && !enemy.IsDead)
+                {
+                    Debug.Log($"[PlayerController] Hit {enemy.name} for {attackDamage} damage.");
+                    enemy.TakeDamage((int)attackDamage);
+                }
             }
         }
+
+        if (attackStopDelay > 0f)
+        {
+            yield return new WaitForSeconds(attackStopDelay);
+        }
+
+        isAttacking = false;
+        attackCoroutine = null;
     }
 
     /// <summary>
@@ -394,6 +441,12 @@ public class PlayerController : MonoBehaviour
         isMovementLocked = locked;
         if (locked)
         {
+            if (attackCoroutine != null)
+            {
+                StopCoroutine(attackCoroutine);
+                attackCoroutine = null;
+            }
+            isAttacking = false;
             moveInput = Vector2.zero;
             if (rb != null)
                 rb.velocity = Vector2.zero;

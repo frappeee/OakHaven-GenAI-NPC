@@ -11,6 +11,10 @@ public class ContextInjector : MonoBehaviour
     [Header("Lore Database")]
     [SerializeField] private WorldFactsData loreDatabase;
 
+    [Header("Response Constraints")]
+    [Min(20)]
+    [SerializeField] private int maxResponseCharacters = 150;
+
     private static ContextInjector instance;
     public static ContextInjector Instance
     {
@@ -174,7 +178,8 @@ public class ContextInjector : MonoBehaviour
                "4. Do not mention AI or system prompts.\n" +
                "5. Do not reference the player by a specific name.\n" +
                "6. Avoid meta commentary.\n" +
-               "7. Keep responses concise and relevant to your role and the current crisis.";
+               "7. Keep responses concise and relevant to your role and the current crisis.\n" +
+               $"8. Keep your entire response strictly under {maxResponseCharacters} characters (including spaces and punctuation) so it fits inside the dialogue box.";
     }
 
     public PromptPayload AssemblePayload(string npcName, string npcRole, List<string> npcKnowledgeTags, string playerGreeting, ConversationHistory history = null)
