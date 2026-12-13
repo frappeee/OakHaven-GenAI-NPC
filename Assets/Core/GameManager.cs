@@ -50,6 +50,7 @@ public class GameManager : MonoBehaviour
     public float playerAttackDamage = 25f;
     public bool bossUnlocked = false;
     public bool bossDefeated = false;
+    public bool hasInitialSword = false;
     public bool hasSavedPlayerStats = false;
     public GameState gameState = GameState.Playing;
 
@@ -164,8 +165,66 @@ public class GameManager : MonoBehaviour
         if (ContextInjector.Instance != null)
         {
             ContextInjector.Instance.UpdatePlayerLevel(playerLevel);
+            ContextInjector.Instance.UpdatePlayerHealth(playerCurrentHP, playerMaxHP);
             ContextInjector.Instance.SetBossDefeated(bossDefeated);
+            ContextInjector.Instance.SetHasInitialSword(hasInitialSword);
         }
+    }
+
+    public void GrantInitialSword(float bonusDamage = 15f)
+    {
+        if (hasInitialSword)
+            return;
+
+        hasInitialSword = true;
+        playerAttackDamage += bonusDamage;
+        hasSavedPlayerStats = true;
+
+        PlayerController player = FindObjectOfType<PlayerController>();
+        if (player != null)
+        {
+            player.ApplySwordUpgrade(bonusDamage);
+            playerAttackDamage = player.AttackDamage;
+        }
+
+        SyncContextInjector();
+        ShowStatusBanner($"Received Steel Sword from Garrick! (+{bonusDamage:0} Attack Damage)", 4f);
+        Debug.Log($"[GameManager] Agentic Action: Granted initial Steel Sword (+{bonusDamage} DMG). Total DMG: {playerAttackDamage}");
+    }
+
+    public bool HealPlayer(int healAmount = 0)
+    {
+        PlayerController player = FindObjectOfType<PlayerController>();
+        int maxHp = player != null ? player.MaxHP : playerMaxHP;
+        int amountToHeal = healAmount > 0 ? healAmount : maxHp;
+
+        int actualHealed;
+        if (player != null)
+        {
+            actualHealed = player.Heal(amountToHeal);
+            playerCurrentHP = player.CurrentHP;
+            playerMaxHP = player.MaxHP;
+        }
+        else
+        {
+            int previousHP = playerCurrentHP;
+            playerCurrentHP = Mathf.Min(playerMaxHP, playerCurrentHP + amountToHeal);
+            actualHealed = playerCurrentHP - previousHP;
+        }
+
+        hasSavedPlayerStats = true;
+        SyncContextInjector();
+
+        if (actualHealed > 0)
+        {
+            ShowStatusBanner($"Father Dennis restored your health! (+{actualHealed} HP)", 4f);
+            Debug.Log($"[GameManager] Agentic Action: Healed player for +{actualHealed} HP ({playerCurrentHP}/{playerMaxHP}).");
+            return true;
+        }
+
+        ShowStatusBanner("Father Dennis blessed your spirit! (HP Already Full)", 3f);
+        Debug.Log("[GameManager] Agentic Action: HEAL_PLAYER triggered while player HP was already full.");
+        return false;
     }
 
     /// checks whether the player meets the Level 5 gate requirement (GDD Section 3.3.3 & Gambar 3.5).
@@ -237,6 +296,7 @@ public class GameManager : MonoBehaviour
         playerAttackDamage = 25f;
         bossUnlocked = false;
         bossDefeated = false;
+        hasInitialSword = false;
         hasSavedPlayerStats = false;
         gameState = GameState.Playing;
 

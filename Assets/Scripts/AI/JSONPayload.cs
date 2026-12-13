@@ -70,7 +70,10 @@ public class WorldStateVariables
     public string bossName = "Ashen Fenrir";
     public string loreSummary = "An ancient wolf named Ashen Fenrir woke up after 50 years and is starving. It is eating our livestock. The forest is full of lesser wolves.";
     public int playerLevel = 1;
+    public int playerCurrentHP = 100;
+    public int playerMaxHP = 100;
     public bool bossDefeated = false;
+    public bool hasInitialSword = false;
 }
 
 [Serializable]

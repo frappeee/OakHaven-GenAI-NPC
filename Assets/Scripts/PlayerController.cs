@@ -177,8 +177,11 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // NPC Interaction Trigger
-        if (Input.GetKeyDown(interactKey) && nearbyNPC != null)
+        bool isTypingInDialogue =
+            DialogueSystem.Instance != null && DialogueSystem.Instance.IsInputFocused;
+
+        // NPC Interaction Trigger (ignore E while typing in the dialogue input field)
+        if (!isTypingInDialogue && Input.GetKeyDown(interactKey) && nearbyNPC != null)
         {
             nearbyNPC.OnInteractKeyPressed();
         }
@@ -372,6 +375,54 @@ public class PlayerController : MonoBehaviour
         {
             UIManager.Instance.UpdateExperience(experience, ExpToNextLevel);
         }
+    }
+
+    public void ApplySwordUpgrade(float bonusDamage)
+    {
+        attackDamage += bonusDamage;
+        Debug.Log($"[PlayerController] Equipped Steel Sword! Attack Damage is now {attackDamage}.");
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SavePlayerStats(level, experience, maxHP, currentHP, attackDamage);
+        }
+    }
+
+    public int Heal(int amount)
+    {
+        if (isDead || amount <= 0)
+            return 0;
+
+        int previousHP = currentHP;
+        currentHP = Mathf.Min(maxHP, currentHP + amount);
+        int healedAmount = currentHP - previousHP;
+
+        if (healedAmount > 0)
+        {
+            Debug.Log(
+                $"[PlayerController] Healed for {healedAmount} HP. Current HP: {currentHP}/{maxHP}"
+            );
+
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.SavePlayerStats(
+                    level,
+                    experience,
+                    maxHP,
+                    currentHP,
+                    attackDamage
+                );
+            }
+
+            OnHealthChanged?.Invoke(currentHP, maxHP);
+
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.UpdateHealth(currentHP, maxHP);
+            }
+        }
+
+        return healedAmount;
     }
 
     /// <summary>

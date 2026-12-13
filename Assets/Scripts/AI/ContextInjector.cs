@@ -50,7 +50,10 @@ public class ContextInjector : MonoBehaviour
         if (GameManager.Instance != null)
         {
             worldState.playerLevel = GameManager.Instance.playerLevel;
+            worldState.playerCurrentHP = GameManager.Instance.playerCurrentHP;
+            worldState.playerMaxHP = GameManager.Instance.playerMaxHP;
             worldState.bossDefeated = GameManager.Instance.bossDefeated;
+            worldState.hasInitialSword = GameManager.Instance.hasInitialSword;
         }
     }
 
@@ -81,9 +84,20 @@ public class ContextInjector : MonoBehaviour
         worldState.playerLevel = level;
     }
 
+    public void UpdatePlayerHealth(int currentHP, int maxHP)
+    {
+        worldState.playerMaxHP = Mathf.Max(1, maxHP);
+        worldState.playerCurrentHP = Mathf.Clamp(currentHP, 0, worldState.playerMaxHP);
+    }
+
     public void SetBossDefeated(bool defeated)
     {
         worldState.bossDefeated = defeated;
+    }
+
+    public void SetHasInitialSword(bool hasSword)
+    {
+        worldState.hasInitialSword = hasSword;
     }
 
     /// Builds the system prompt injecting both general and role specific lore based on knowledge tags and current game state
@@ -167,10 +181,35 @@ public class ContextInjector : MonoBehaviour
                           $"Current Situation: {fallbackProgress}";
         }
 
+        bool isBlacksmith = activeTags.Contains("blacksmith");
+        bool isPriest = activeTags.Contains("priest") || activeTags.Contains("healing");
+        bool isPlayerWounded = worldState.playerCurrentHP < worldState.playerMaxHP;
+
+        string agenticRule = "";
+        int nextRuleNumber = 9;
+        if (isBlacksmith)
+        {
+            agenticRule += worldState.hasInitialSword
+                ? $"\n{nextRuleNumber}. You have already handed the adventurer their steel sword; do NOT output [ACTION:GIVE_SWORD] again."
+                : $"\n{nextRuleNumber}. You have a newly forged steel sword ready for the adventurer. When you hand it to them in your response, append the exact tag [ACTION:GIVE_SWORD] at the very end.";
+            nextRuleNumber++;
+        }
+
+        if (isPriest)
+        {
+            agenticRule += isPlayerWounded
+                ? $"\n{nextRuleNumber}. The adventurer is wounded ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP) and needs a restorative red health potion. When you heal them or offer a potion in your response, append the exact tag [ACTION:HEAL_PLAYER] at the very end."
+                : $"\n{nextRuleNumber}. The adventurer is currently at full health ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP). Only append [ACTION:HEAL_PLAYER] if they explicitly ask for healing or a blessing.";
+        }
+
+        string healthStatus = isPlayerWounded
+            ? $"Their current health is {worldState.playerCurrentHP}/{worldState.playerMaxHP} HP (wounded)."
+            : $"Their health is full ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP).";
+
         // injection template for concistensies (GDD Section 3.3.2.2 & UC-04)
         return $"You are {npcName}, the {npcRole} in the village of {worldState.villageName}.\n" +
                $"{loreSection}\n" +
-               $"Current Situation: The person talking to you is an adventurer currently at Level {worldState.playerLevel} raised in {worldState.villageName}. You know them as a fellow villager, not a stranger.\n" +
+               $"Current Situation: The person talking to you is an adventurer currently at Level {worldState.playerLevel} raised in {worldState.villageName}. {healthStatus} You know them as a fellow villager, not a stranger.\n" +
                "Rules:\n" +
                "1. Respond strictly in-character in 1 to 2 short and simple sentences.\n" +
                "2. Speak to the player with familiarity as a fellow villager of " + worldState.villageName + ", not a random traveler or outsider.\n" +
@@ -179,7 +218,8 @@ public class ContextInjector : MonoBehaviour
                "5. Do not reference the player by a specific name.\n" +
                "6. Avoid meta commentary.\n" +
                "7. Keep responses concise and relevant to your role and the current crisis.\n" +
-               $"8. Keep your entire response strictly under {maxResponseCharacters} characters (including spaces and punctuation) so it fits inside the dialogue box.";
+               $"8. Keep your entire response strictly under {maxResponseCharacters} characters (including spaces and punctuation) so it fits inside the dialogue box." +
+               agenticRule;
     }
 
     public PromptPayload AssemblePayload(string npcName, string npcRole, List<string> npcKnowledgeTags, string playerGreeting, ConversationHistory history = null)

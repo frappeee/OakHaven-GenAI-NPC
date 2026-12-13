@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 [RequireComponent(typeof(CircleCollider2D))]
@@ -19,8 +21,15 @@ public class NPCController : MonoBehaviour
     [SerializeField] private bool asksQuestionToPlayer = false;
     [SerializeField] private string questionPrompt = "Ask the adventurer what weapon style or approach they prefer against the wolves.";
 
+    [Header("Agentic Actions")]
+    [SerializeField] private bool enableAgenticActions = true;
+    [SerializeField] private float swordDamageBonus = 15f;
+    [Tooltip("0 = full heal; > 0 = specific HP restored by [ACTION:HEAL_PLAYER]")]
+    [SerializeField] private int healAmount = 0;
+
     private bool isPlayerInRange = false;
     private bool isGenerating = false;
+    private bool isSubscribedToDialogueInput = false;
     private static int lastGlobalInteractFrame = -1;
     private static NPCController activeDialogueNPC = null;
     private PlayerController nearbyPlayer;
@@ -40,18 +49,19 @@ public class NPCController : MonoBehaviour
         if (isGenerating) return;
 
         bool dialogueOpen = DialogueSystem.Instance != null && DialogueSystem.Instance.IsActive;
+        bool isTypingInInput = DialogueSystem.Instance != null && DialogueSystem.Instance.IsInputFocused;
 
-        // Allow closing an active dialogue with E or Escape even if multiple NPCs overlap
+        // Allow closing an active dialogue with Escape anytime, or E when not typing in the input box
         if (dialogueOpen && (activeDialogueNPC == this || activeDialogueNPC == null))
         {
-            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape))
+            if (Input.GetKeyDown(KeyCode.Escape) || (!isTypingInInput && Input.GetKeyDown(KeyCode.E)))
             {
                 OnInteractKeyPressed();
                 return;
             }
         }
 
-        if (!dialogueOpen && isPlayerInRange && Input.GetKeyDown(KeyCode.E))
+        if (!dialogueOpen && !isTypingInInput && isPlayerInRange && Input.GetKeyDown(KeyCode.E))
         {
             OnInteractKeyPressed();
         }
@@ -104,6 +114,7 @@ public class NPCController : MonoBehaviour
         }
 
         DialogueSystem.Instance.ShowThinking(npcName);
+        SubscribeToDialogueInput();
 
         // Fallback check for ContextInjector and OllamaAPIClient
         if (ContextInjector.Instance == null || OllamaAPIClient.Instance == null)
@@ -132,7 +143,7 @@ public class NPCController : MonoBehaviour
             payload,
             onComplete: (response, tps) =>
             {
-                lastNPCResponse = !string.IsNullOrEmpty(response) ? response.Trim() : "...";
+                lastNPCResponse = ProcessAgenticActions(response);
                 conversationHistory.Append("assistant", lastNPCResponse);
                 DialogueSystem.Instance.DisplayResponse(lastNPCResponse);
                 isGenerating = false;
@@ -148,6 +159,132 @@ public class NPCController : MonoBehaviour
         isGenerating = false;
     }
 
+    private string ProcessAgenticActions(string rawResponse, string playerInput = "")
+    {
+        if (string.IsNullOrEmpty(rawResponse))
+            return "...";
+
+        bool triggeredGiveSword = false;
+        bool triggeredHealPlayer = false;
+
+        if (enableAgenticActions)
+        {
+            MatchCollection matches = Regex.Matches(rawResponse, @"\[ACTION:\s*([A-Za-z0-9_]+)\s*\]", RegexOptions.IgnoreCase);
+            foreach (Match match in matches)
+            {
+                string actionName = match.Groups[1].Value.Trim().ToUpperInvariant();
+                if (actionName == "GIVE_SWORD")
+                {
+                    triggeredGiveSword = true;
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.GrantInitialSword(swordDamageBonus);
+                    }
+                }
+                else if (actionName == "HEAL_PLAYER" || actionName == "GIVE_POTION")
+                {
+                    triggeredHealPlayer = true;
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.HealPlayer(healAmount);
+                    }
+                }
+            }
+        }
+
+        string cleaned = Regex.Replace(rawResponse, @"\s*\[ACTION:\s*[A-Za-z0-9_]+\s*\]\s*", " ", RegexOptions.IgnoreCase).Trim();
+        if (string.IsNullOrEmpty(cleaned))
+        {
+            cleaned = "...";
+        }
+
+        // 1B model safeguard: if the Blacksmith mentions giving a sword/blade (or on repeat visit) without emitting the exact tag
+        if (
+            enableAgenticActions
+            && !triggeredGiveSword
+            && HasKnowledgeTag("blacksmith")
+            && GameManager.Instance != null
+            && !GameManager.Instance.hasInitialSword
+        )
+        {
+            bool mentionsSword =
+                cleaned.IndexOf("sword", StringComparison.OrdinalIgnoreCase) >= 0
+                || cleaned.IndexOf("blade", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (mentionsSword || conversationHistory.turns.Count >= 1)
+            {
+                Debug.Log("[NPCController] 1B agentic safeguard triggered GIVE_SWORD from Blacksmith dialogue.");
+                GameManager.Instance.GrantInitialSword(swordDamageBonus);
+            }
+        }
+
+        // 1B model safeguard: if Father Dennis (priest/healing) offers healing/potion to a wounded player or responds to an explicit heal request
+        if (
+            enableAgenticActions
+            && !triggeredHealPlayer
+            && (HasKnowledgeTag("priest") || HasKnowledgeTag("healing"))
+            && GameManager.Instance != null
+        )
+        {
+            bool isWounded = GameManager.Instance.playerCurrentHP < GameManager.Instance.playerMaxHP;
+            bool playerRequestedHeal = ContainsAnyKeyword(
+                playerInput,
+                "heal",
+                "potion",
+                "hurt",
+                "wounded",
+                "injured",
+                "hp",
+                "health",
+                "bless"
+            );
+            bool npcMentionsHeal = ContainsAnyKeyword(
+                cleaned,
+                "heal",
+                "potion",
+                "restore",
+                "mend",
+                "vitality",
+                "remedy",
+                "drink"
+            );
+
+            if ((isWounded && (npcMentionsHeal || playerRequestedHeal)) || playerRequestedHeal)
+            {
+                Debug.Log("[NPCController] 1B agentic safeguard triggered HEAL_PLAYER from Priest dialogue.");
+                GameManager.Instance.HealPlayer(healAmount);
+            }
+        }
+
+        return cleaned;
+    }
+
+    private static bool ContainsAnyKeyword(string source, params string[] keywords)
+    {
+        if (string.IsNullOrEmpty(source) || keywords == null)
+            return false;
+
+        foreach (string keyword in keywords)
+        {
+            if (source.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+        }
+        return false;
+    }
+
+    private bool HasKnowledgeTag(string targetTag)
+    {
+        if (npcKnowledgeTags == null || string.IsNullOrEmpty(targetTag))
+            return false;
+
+        foreach (string tag in npcKnowledgeTags)
+        {
+            if (string.Equals(tag, targetTag, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>
     /// Multi-turn questioning handler: allows player to reply to the NPC question.
     /// Used for advisor's requested interactive feature and Gambar 3.6 ConversationHistory.
@@ -161,15 +298,24 @@ public class NPCController : MonoBehaviour
     private IEnumerator ProcessPlayerReply(string playerReply)
     {
         isGenerating = true;
-        conversationHistory.Append("user", playerReply.Trim());
+        string trimmedReply = playerReply.Trim();
+        conversationHistory.Append("user", trimmedReply);
 
         DialogueSystem.Instance.ShowThinking(npcName);
+
+        if (ContextInjector.Instance == null || OllamaAPIClient.Instance == null)
+        {
+            Debug.LogError("[NPCController] ContextInjector or OllamaAPIClient is missing from the scene.");
+            DialogueSystem.Instance.ShowFallback("Error: System middleware missing.");
+            isGenerating = false;
+            yield break;
+        }
 
         PromptPayload payload = ContextInjector.Instance.AssemblePayload(
             npcName,
             npcRole,
             npcKnowledgeTags,
-            "The adventurer answered your question. Respond in-character in 1 or 2 concise sentences acknowledging their answer.",
+            $"The adventurer says to you: \"{trimmedReply}\". Respond directly to what they said in-character in 1 or 2 concise sentences.",
             conversationHistory
         );
 
@@ -177,14 +323,14 @@ public class NPCController : MonoBehaviour
             payload,
             onComplete: (response, tps) =>
             {
-                lastNPCResponse = !string.IsNullOrEmpty(response) ? response.Trim() : "...";
+                lastNPCResponse = ProcessAgenticActions(response, trimmedReply);
                 conversationHistory.Append("assistant", lastNPCResponse);
                 DialogueSystem.Instance.DisplayResponse(lastNPCResponse);
                 isGenerating = false;
             },
             onTimeout: () =>
             {
-                DialogueSystem.Instance.ShowFallback("Sorry, I'm Busy (Server Timeout)");
+                DialogueSystem.Instance.ShowFallback("Sorry, I'm Busy (Server Timeout)", allowPlayerInput: true);
                 isGenerating = false;
             }
         ));
@@ -192,9 +338,40 @@ public class NPCController : MonoBehaviour
         isGenerating = false;
     }
 
+    private void SubscribeToDialogueInput()
+    {
+        if (isSubscribedToDialogueInput || DialogueSystem.Instance == null)
+            return;
+
+        DialogueSystem.Instance.OnPlayerSubmitted += HandleDialoguePlayerSubmitted;
+        isSubscribedToDialogueInput = true;
+    }
+
+    private void UnsubscribeFromDialogueInput()
+    {
+        if (!isSubscribedToDialogueInput)
+            return;
+
+        if (DialogueSystem.Instance != null)
+        {
+            DialogueSystem.Instance.OnPlayerSubmitted -= HandleDialoguePlayerSubmitted;
+        }
+        isSubscribedToDialogueInput = false;
+    }
+
+    private void HandleDialoguePlayerSubmitted(string playerMessage)
+    {
+        if (activeDialogueNPC != this || isGenerating)
+            return;
+
+        SubmitPlayerReply(playerMessage);
+    }
+
     private void CloseDialogue()
     {
         isGenerating = false;
+        UnsubscribeFromDialogueInput();
+
         if (activeDialogueNPC == this)
         {
             activeDialogueNPC = null;
@@ -236,7 +413,8 @@ public class NPCController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (DialogueSystem.Instance != null && DialogueSystem.Instance.IsActive)
+        UnsubscribeFromDialogueInput();
+        if (DialogueSystem.Instance != null && DialogueSystem.Instance.IsActive && activeDialogueNPC == this)
         {
             CloseDialogue();
         }
@@ -244,6 +422,11 @@ public class NPCController : MonoBehaviour
         {
             UnlockPlayer();
         }
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeFromDialogueInput();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
