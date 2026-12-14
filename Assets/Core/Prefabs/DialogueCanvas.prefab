@@ -676,4 +676,4 @@ MonoBehaviour:
   npcNameText: {fileID: 1322225793690382177}
   dialogueText: {fileID: 7923289951694234113}
   thinkingIndicator: {fileID: 3505306604788795568}
-  textScrollSpeed: 0.015
+  textScrollSpeed: 0.005

@@ -181,12 +181,30 @@ public class ContextInjector : MonoBehaviour
                           $"Current Situation: {fallbackProgress}";
         }
 
+        bool isElder = activeTags.Contains("elder");
         bool isBlacksmith = activeTags.Contains("blacksmith");
         bool isPriest = activeTags.Contains("priest") || activeTags.Contains("healing");
         bool isPlayerWounded = worldState.playerCurrentHP < worldState.playerMaxHP;
 
         string agenticRule = "";
         int nextRuleNumber = 9;
+        if (isElder)
+        {
+            if (worldState.bossDefeated)
+            {
+                agenticRule += $"\n{nextRuleNumber}. Your main focus is praising the adventurer for defeating the boss {worldState.bossName} and saving {worldState.villageName}.";
+            }
+            else if (worldState.playerLevel >= 5)
+            {
+                agenticRule += $"\n{nextRuleNumber}. Your main focus is telling the adventurer they have reached Level 5, the Forest Gate is now open, and they are finally strong enough to defeat the boss {worldState.bossName}.";
+            }
+            else
+            {
+                agenticRule += $"\n{nextRuleNumber}. Your main focus is warning the adventurer about the boss {worldState.bossName} and reminding them they must train against lesser wolves in the forest to reach Level 5 to defeat it.";
+            }
+            nextRuleNumber++;
+        }
+
         if (isBlacksmith)
         {
             agenticRule += worldState.hasInitialSword

@@ -68799,8 +68799,8 @@ MonoBehaviour:
     maxTurns: 4
   lastNPCResponse: 
   asksQuestionToPlayer: 1
-  questionPrompt: Ask the adventurer what weapon style or approach they prefer against
-    the wolves.
+  questionPrompt: Warn the adventurer about the boss Ashen Fenrir and remind them
+    they need to reach Level 5 to defeat it based on their current level.
   enableAgenticActions: 1
   swordDamageBonus: 15
   healAmount: 0

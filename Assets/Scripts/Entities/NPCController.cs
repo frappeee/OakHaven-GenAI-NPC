@@ -19,7 +19,7 @@ public class NPCController : MonoBehaviour
     [SerializeField] private string lastNPCResponse = "";
     [Tooltip("If enabled, the NPC will ask the player a question to trigger a multi-turn interaction")]
     [SerializeField] private bool asksQuestionToPlayer = false;
-    [SerializeField] private string questionPrompt = "Ask the adventurer what weapon style or approach they prefer against the wolves.";
+    [SerializeField] private string questionPrompt = "Warn the adventurer about the boss Ashen Fenrir and remind them they need to reach Level 5 to defeat it based on their current level.";
 
     [Header("Agentic Actions")]
     [SerializeField] private bool enableAgenticActions = true;
@@ -125,8 +125,9 @@ private bool isSubscribedToDialogueInput = false;
             yield break;
         }
 
-        // Determine prompt based on whether NPC asks a question or greets
-        string promptToSend = asksQuestionToPlayer
+        // Determine prompt based on whether NPC asks a question or greets (skip pre-boss question after victory)
+        bool bossAlreadyDefeated = GameManager.Instance != null && GameManager.Instance.bossDefeated;
+        string promptToSend = (asksQuestionToPlayer && !bossAlreadyDefeated && !string.IsNullOrWhiteSpace(questionPrompt))
             ? questionPrompt
             : "Greet the adventurer from your perspective and speak about the current situation.";
 
@@ -193,6 +194,7 @@ private bool isSubscribedToDialogueInput = false;
         }
 
         string cleaned = Regex.Replace(rawResponse, @"\s*\[ACTION:\s*[A-Za-z0-9_]+\s*\]\s*", " ", RegexOptions.IgnoreCase).Trim();
+        cleaned = DialogueSystem.SanitizeDialogueText(cleaned);
         if (string.IsNullOrEmpty(cleaned))
         {
             cleaned = "...";

@@ -10,7 +10,8 @@ using UnityEngine.UI;
 public class MainMenuManager : MonoBehaviour
 {
     public const string PREF_MASTER_VOLUME = "MasterVolume";
-    public const string PREF_TEXT_SPEED = "DialogueTextScrollSpeed";
+    public const string PREF_TEXT_SPEED = "DialogueTextScrollSpeed_v2";
+    public const float DEFAULT_TEXT_SPEED = 0.005f;
 
     [Header("Scene Navigation Settings")]
     [SerializeField] private string villageHubSceneName = "Village_Hub";
@@ -190,7 +191,7 @@ public class MainMenuManager : MonoBehaviour
             volumeSlider.SetValueWithoutNotify(savedVolume);
         }
 
-        float savedTextSpeed = PlayerPrefs.GetFloat(PREF_TEXT_SPEED, 0.015f);
+        float savedTextSpeed = PlayerPrefs.GetFloat(PREF_TEXT_SPEED, DEFAULT_TEXT_SPEED);
         if (textSpeedSlider != null)
         {
             textSpeedSlider.SetValueWithoutNotify(savedTextSpeed);
@@ -261,12 +262,13 @@ public class MainMenuManager : MonoBehaviour
 
     public void SetTextScrollSpeed(float speed)
     {
-        PlayerPrefs.SetFloat(PREF_TEXT_SPEED, speed);
+        float clampedSpeed = Mathf.Clamp(speed, 0.001f, 0.05f);
+        PlayerPrefs.SetFloat(PREF_TEXT_SPEED, clampedSpeed);
         PlayerPrefs.Save();
 
         if (DialogueSystem.Instance != null)
         {
-            DialogueSystem.Instance.SetTextScrollSpeed(speed);
+            DialogueSystem.Instance.SetTextScrollSpeed(clampedSpeed);
         }
     }
 

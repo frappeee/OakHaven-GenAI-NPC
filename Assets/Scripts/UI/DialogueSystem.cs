@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,8 +37,9 @@ public class DialogueSystem : MonoBehaviour
 #pragma warning restore 0649
 
     [Header("Dialogue Settings")]
+    [Tooltip("Seconds per revealed character (lower = faster). 0.005 = 200 chars/sec.")]
     [SerializeField]
-    private float textScrollSpeed = 0.015f;
+    private float textScrollSpeed = 0.005f;
 
     [SerializeField]
     private int maxInputCharacters = 120;
@@ -80,9 +82,8 @@ public class DialogueSystem : MonoBehaviour
 
         if (PlayerPrefs.HasKey(MainMenuManager.PREF_TEXT_SPEED))
         {
-            textScrollSpeed = PlayerPrefs.GetFloat(
-                MainMenuManager.PREF_TEXT_SPEED,
-                textScrollSpeed
+            SetTextScrollSpeed(
+                PlayerPrefs.GetFloat(MainMenuManager.PREF_TEXT_SPEED, textScrollSpeed)
             );
         }
 
@@ -186,7 +187,52 @@ public class DialogueSystem : MonoBehaviour
 
     public void SetTextScrollSpeed(float speed)
     {
-        textScrollSpeed = Mathf.Clamp(speed, 0.005f, 0.2f);
+        textScrollSpeed = Mathf.Clamp(speed, 0.001f, 0.05f);
+    }
+
+    public static string SanitizeDialogueText(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return "";
+
+        // Remove all double quotation mark variants (ASCII, curly/typographic, guillemets)
+        string cleaned = Regex.Replace(text, "[\"\u201C\u201D\u201E\u201F\u00AB\u00BB]", "");
+        cleaned = cleaned.Trim();
+
+        // Strip wrapping single quotation marks at the outer boundaries without touching contractions
+        while (
+            cleaned.Length >= 2
+            && IsSingleQuote(cleaned[0])
+            && IsSingleQuote(cleaned[cleaned.Length - 1])
+        )
+        {
+            cleaned = cleaned.Substring(1, cleaned.Length - 2).Trim();
+        }
+
+        // Strip any stray leading single quote (e.g. "'Hello there!")
+        while (cleaned.Length > 0 && IsSingleQuote(cleaned[0]))
+        {
+            cleaned = cleaned.Substring(1).TrimStart();
+        }
+
+        // Strip a stray trailing single quote after punctuation (e.g. "Hello there!'")
+        while (
+            cleaned.Length >= 2
+            && IsSingleQuote(cleaned[cleaned.Length - 1])
+            && !char.IsLetter(cleaned[cleaned.Length - 2])
+        )
+        {
+            cleaned = cleaned.Substring(0, cleaned.Length - 1).TrimEnd();
+        }
+
+        // Collapse repeated horizontal spaces left behind by removed quotes
+        cleaned = Regex.Replace(cleaned, @"[ \t]{2,}", " ").Trim();
+        return cleaned;
+    }
+
+    private static bool IsSingleQuote(char c)
+    {
+        return c == '\'' || c == '\u2018' || c == '\u2019';
     }
 
     public void ShowThinking(string npcName, Sprite portrait = null)
@@ -207,7 +253,10 @@ public class DialogueSystem : MonoBehaviour
             portraitImage.gameObject.SetActive(portrait != null);
         }
         if (dialogueText != null)
+        {
             dialogueText.text = "";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
         if (thinkingIndicator != null)
             thinkingIndicator.SetActive(true);
 
@@ -252,7 +301,10 @@ public class DialogueSystem : MonoBehaviour
         if (thinkingIndicator != null)
             thinkingIndicator.SetActive(false);
         if (dialogueText != null)
-            dialogueText.text = fallbackMessage;
+        {
+            dialogueText.text = SanitizeDialogueText(fallbackMessage);
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
 
         SetInputState(visible: allowPlayerInput, interactable: allowPlayerInput);
         if (allowPlayerInput)
@@ -272,7 +324,10 @@ public class DialogueSystem : MonoBehaviour
         if (dialoguePanel != null)
             dialoguePanel.SetActive(false);
         if (dialogueText != null)
+        {
             dialogueText.text = "";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
     }
 
     public void SetInputState(bool visible, bool interactable)
@@ -354,21 +409,57 @@ public class DialogueSystem : MonoBehaviour
 
     private IEnumerator StreamText(string text)
     {
-        if (dialogueText != null)
-            dialogueText.text = "";
-        if (string.IsNullOrEmpty(text))
+        if (dialogueText == null)
         {
             typewriterCoroutine = null;
             yield break;
         }
 
-        foreach (char c in text.ToCharArray())
+        string cleanedText = SanitizeDialogueText(text);
+        if (string.IsNullOrEmpty(cleanedText))
         {
-            if (dialogueText != null)
-                dialogueText.text += c;
-            yield return new WaitForSeconds(textScrollSpeed);
+            dialogueText.text = "";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+            typewriterCoroutine = null;
+            yield break;
         }
 
+        dialogueText.text = cleanedText;
+        dialogueText.maxVisibleCharacters = 0;
+        dialogueText.ForceMeshUpdate();
+
+        int totalCharacters = dialogueText.textInfo.characterCount;
+        if (totalCharacters <= 0)
+        {
+            totalCharacters = cleanedText.Length;
+        }
+
+        if (textScrollSpeed <= 0.0001f)
+        {
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+            typewriterCoroutine = null;
+            yield break;
+        }
+
+        float elapsed = 0f;
+        int visibleCharacters = 0;
+
+        while (visibleCharacters < totalCharacters)
+        {
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            int targetVisible = Mathf.Min(
+                totalCharacters,
+                Mathf.FloorToInt(elapsed / textScrollSpeed)
+            );
+            if (targetVisible > visibleCharacters)
+            {
+                visibleCharacters = targetVisible;
+                dialogueText.maxVisibleCharacters = visibleCharacters;
+            }
+            yield return null;
+        }
+
+        dialogueText.maxVisibleCharacters = int.MaxValue;
         typewriterCoroutine = null;
     }
 }

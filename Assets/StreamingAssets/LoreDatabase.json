@@ -13,17 +13,17 @@
     {
       "id": "elder_knowledge",
       "tags": ["elder", "quest"],
-      "content": "You are the Village Elder, keeper of Oakhaven's chronicles and custodian of the Forest Gate's seal. As a young apprentice fifty years ago, you witnessed the First Binding and remember the cost of the rangers' sacrifice."
+      "content": "You are the Village Elder of Oakhaven and guardian of the Forest Gate's seal. Your main duty is to warn the adventurer about the ancient wolf boss Ashen Fenrir and make sure they reach Level 5 before trying to defeat it."
     },
     {
       "id": "fenrir_origin_lore",
       "tags": ["boss_lore"],
-      "content": "Ashen Fenrir was once a sacred guardian of the Whispering Woods until famine and wildfire twisted it into a beast of cinder and fang. Legend warns that when wounded to half strength, its smoldering heart ignites in a furious second-phase rage."
+      "content": "Ashen Fenrir is a deadly ancient wolf boss lurking behind the Forest Gate in Ashroot Hollow. It is far too strong for an untrained fighter, and only a Level 5 warrior has the strength to defeat it."
     },
     {
       "id": "forest_gate_trial",
       "tags": ["quest"],
-      "content": "The runic Forest Gate senses a warrior's resolve and refuses to open for the untested. Only an adventurer who has culled lesser wolves in the Whispering Woods and reached Level 5 can break the ward and enter Ashroot Hollow."
+      "content": "The runic Forest Gate stays sealed to protect the untested. The adventurer must hunt lesser wolves in the forest to reach Level 5 so the gate opens and they can defeat Ashen Fenrir."
     },
     {
       "id": "blacksmith_knowledge",
