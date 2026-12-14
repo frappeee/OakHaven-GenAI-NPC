@@ -29,7 +29,7 @@ public class NPCController : MonoBehaviour
 
     private bool isPlayerInRange = false;
     private bool isGenerating = false;
-    private bool isSubscribedToDialogueInput = false;
+private bool isSubscribedToDialogueInput = false;
     private static int lastGlobalInteractFrame = -1;
     private static NPCController activeDialogueNPC = null;
     private PlayerController nearbyPlayer;

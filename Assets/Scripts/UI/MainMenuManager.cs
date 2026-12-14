@@ -190,7 +190,7 @@ public class MainMenuManager : MonoBehaviour
             volumeSlider.SetValueWithoutNotify(savedVolume);
         }
 
-        float savedTextSpeed = PlayerPrefs.GetFloat(PREF_TEXT_SPEED, 0.03f);
+        float savedTextSpeed = PlayerPrefs.GetFloat(PREF_TEXT_SPEED, 0.015f);
         if (textSpeedSlider != null)
         {
             textSpeedSlider.SetValueWithoutNotify(savedTextSpeed);

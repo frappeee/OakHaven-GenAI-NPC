@@ -37,7 +37,7 @@ public class DialogueSystem : MonoBehaviour
 
     [Header("Dialogue Settings")]
     [SerializeField]
-    private float textScrollSpeed = 0.03f;
+    private float textScrollSpeed = 0.015f;
 
     [SerializeField]
     private int maxInputCharacters = 120;

@@ -76,7 +76,7 @@ public class OllamaAPIClient : MonoBehaviour
         string tagsUrl = $"{baseUrl}/api/tags";
         string tagsJson = null;
 
-        // 1. Check if the local Ollama server is already running
+        // will check if a local Ollama already running
         bool serverRunning = false;
         using (UnityWebRequest pingRequest = UnityWebRequest.Get(tagsUrl))
         {
@@ -89,7 +89,7 @@ public class OllamaAPIClient : MonoBehaviour
             }
         }
 
-        // 2. If not running, automatically launch `ollama serve` in the background
+        // if it isnt running will run the Ollama service
         if (!serverRunning)
         {
             Debug.Log("[OllamaAPIClient] Ollama server not detected on localhost. Starting Ollama service automatically...");
@@ -125,7 +125,7 @@ public class OllamaAPIClient : MonoBehaviour
             yield break;
         }
 
-        // 3. Resolve which model is installed in Ollama (preventing 404 Not Found on /api/generate)
+        // resolved which model is installed on Ollama (preventing 404 Not Found on /api/generate)
         string modelToUse = ResolveAvailableModel(tagsJson, targetModelName);
 
         if (string.IsNullOrEmpty(modelToUse))
@@ -141,7 +141,7 @@ public class OllamaAPIClient : MonoBehaviour
                 pullReq.uploadHandler = new UploadHandlerRaw(pullBody);
                 pullReq.downloadHandler = new DownloadHandlerBuffer();
                 pullReq.SetRequestHeader("Content-Type", "application/json");
-                pullReq.timeout = 300; // allow time if downloading model weights
+                pullReq.timeout = 300;
                 yield return pullReq.SendWebRequest();
 
                 if (pullReq.result == UnityWebRequest.Result.Success)
@@ -159,7 +159,7 @@ public class OllamaAPIClient : MonoBehaviour
 
         resolvedModelName = modelToUse;
 
-        // 4. Preload/run the model in memory via /api/generate with an empty prompt and keep_alive
+        // preloads/run the model in memory via /api/generate with an empty promp and keep_alive
         Debug.Log($"[OllamaAPIClient] Loading and warming up model '{resolvedModelName}'...");
         string preloadJson = $"{{\"model\":\"{resolvedModelName}\",\"prompt\":\"\",\"keep_alive\":\"30m\",\"stream\":false}}";
 
