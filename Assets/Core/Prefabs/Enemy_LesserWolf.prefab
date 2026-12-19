@@ -167,7 +167,7 @@ MonoBehaviour:
   expReward: 100
   moveSpeed: 2
   detectionRange: 7
-  attackRange: 1
+  attackRange: 0.25
   attackCooldown: 1.2
   respawns: 1
   respawnTime: 5

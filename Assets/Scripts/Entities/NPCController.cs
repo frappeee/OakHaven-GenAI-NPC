@@ -220,11 +220,14 @@ private bool isSubscribedToDialogueInput = false;
             }
         }
 
-        // 1B model safeguard: if Father Dennis (priest/healing) offers healing/potion to a wounded player or responds to an explicit heal request
+        // 1B model safeguard: Priest (primary) or Merchant (fallback when no Priest is in the scene) heals a wounded player or responds to an explicit heal request
+        bool isPriestHealer = HasKnowledgeTag("priest") || HasKnowledgeTag("healing");
+        bool isMerchantFallbackHealer = !isPriestHealer && HasKnowledgeTag("merchant") && !HasActivePriestInScene();
+
         if (
             enableAgenticActions
             && !triggeredHealPlayer
-            && (HasKnowledgeTag("priest") || HasKnowledgeTag("healing"))
+            && (isPriestHealer || isMerchantFallbackHealer)
             && GameManager.Instance != null
         )
         {
@@ -238,7 +241,9 @@ private bool isSubscribedToDialogueInput = false;
                 "injured",
                 "hp",
                 "health",
-                "bless"
+                "bless",
+                "tonic",
+                "elixir"
             );
             bool npcMentionsHeal = ContainsAnyKeyword(
                 cleaned,
@@ -248,12 +253,15 @@ private bool isSubscribedToDialogueInput = false;
                 "mend",
                 "vitality",
                 "remedy",
-                "drink"
+                "drink",
+                "tonic",
+                "elixir"
             );
 
             if ((isWounded && (npcMentionsHeal || playerRequestedHeal)) || playerRequestedHeal)
             {
-                Debug.Log("[NPCController] 1B agentic safeguard triggered HEAL_PLAYER from Priest dialogue.");
+                string healerRole = isPriestHealer ? "Priest" : "Merchant (fallback)";
+                Debug.Log($"[NPCController] 1B agentic safeguard triggered HEAL_PLAYER from {healerRole} dialogue.");
                 GameManager.Instance.HealPlayer(healAmount);
             }
         }
@@ -270,6 +278,19 @@ private bool isSubscribedToDialogueInput = false;
         {
             if (source.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
                 return true;
+        }
+        return false;
+    }
+
+    public static bool HasActivePriestInScene()
+    {
+        NPCController[] npcs = FindObjectsOfType<NPCController>();
+        foreach (NPCController npc in npcs)
+        {
+            if (npc != null && npc.isActiveAndEnabled && npc.HasKnowledgeTag("priest"))
+            {
+                return true;
+            }
         }
         return false;
     }

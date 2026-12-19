@@ -184,6 +184,7 @@ public class ContextInjector : MonoBehaviour
         bool isElder = activeTags.Contains("elder");
         bool isBlacksmith = activeTags.Contains("blacksmith");
         bool isPriest = activeTags.Contains("priest") || activeTags.Contains("healing");
+        bool isMerchantFallbackHealer = !isPriest && activeTags.Contains("merchant") && !NPCController.HasActivePriestInScene();
         bool isPlayerWounded = worldState.playerCurrentHP < worldState.playerMaxHP;
 
         string agenticRule = "";
@@ -218,6 +219,12 @@ public class ContextInjector : MonoBehaviour
             agenticRule += isPlayerWounded
                 ? $"\n{nextRuleNumber}. The adventurer is wounded ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP) and needs a restorative red health potion. When you heal them or offer a potion in your response, append the exact tag [ACTION:HEAL_PLAYER] at the very end."
                 : $"\n{nextRuleNumber}. The adventurer is currently at full health ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP). Only append [ACTION:HEAL_PLAYER] if they explicitly ask for healing or a blessing.";
+        }
+        else if (isMerchantFallbackHealer)
+        {
+            agenticRule += isPlayerWounded
+                ? $"\n{nextRuleNumber}. The adventurer is wounded ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP) and no priest is nearby, so you can spare a restorative red health potion from your caravan. When you heal them or offer a potion in your response, append the exact tag [ACTION:HEAL_PLAYER] at the very end."
+                : $"\n{nextRuleNumber}. The adventurer is currently at full health ({worldState.playerCurrentHP}/{worldState.playerMaxHP} HP). Only append [ACTION:HEAL_PLAYER] if they explicitly ask for healing or a potion.";
         }
 
         string healthStatus = isPlayerWounded

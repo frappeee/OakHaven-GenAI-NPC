@@ -16,7 +16,7 @@ public class EnemyController : MonoBehaviour
     [Header("Combat & Movement Settings")]
     [SerializeField] protected float moveSpeed = 2f;
     [SerializeField] protected float detectionRange = 5f;
-    [SerializeField] protected float attackRange = 1f;
+    [SerializeField] protected float attackRange = 0.25f;
     [SerializeField] protected float attackCooldown = 1.2f;
 
     [Header("Mob Respawn (GDD Scene 2)")]
@@ -29,6 +29,7 @@ public class EnemyController : MonoBehaviour
 
     protected Transform playerTransform;
     protected PlayerController playerController;
+    protected Collider2D playerCollider;
     protected Rigidbody2D rb;
     protected Collider2D bodyCollider;
     protected SpriteRenderer spriteRenderer;
@@ -100,6 +101,7 @@ public class EnemyController : MonoBehaviour
         {
             playerController = p;
             playerTransform = p.transform;
+            playerCollider = p.GetComponent<Collider2D>() ?? p.GetComponentInChildren<Collider2D>();
         }
     }
 
@@ -121,14 +123,17 @@ public class EnemyController : MonoBehaviour
         if (playerController != null && playerController.IsDead)
             return;
 
-        float distance = Vector2.Distance(transform.position, playerTransform.position);
+        float distance = GetDistanceToPlayer();
 
         if (distance <= detectionRange)
         {
             if (distance > attackRange)
             {
-                // Chase player
-                Vector2 dir = ((Vector2)(playerTransform.position - transform.position)).normalized;
+                // Chase player (aim from collider center to collider center so offset hitboxes align cleanly)
+                Vector2 myPos = bodyCollider != null ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
+                Vector2 targetPos = playerCollider != null ? (Vector2)playerCollider.bounds.center : (Vector2)playerTransform.position;
+                Vector2 toPlayer = targetPos - myPos;
+                Vector2 dir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.zero;
                 chaseDirection = dir;
 
                 if (rb == null)
@@ -144,10 +149,7 @@ public class EnemyController : MonoBehaviour
             else
             {
                 // In attack range
-                if (Time.time >= lastAttackTime + attackCooldown)
-                {
-                    Attack(playerController);
-                }
+                TryAttackPlayer(playerController);
             }
         }
     }
@@ -354,6 +356,51 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    protected float GetDistanceToPlayer()
+    {
+        if (bodyCollider != null && bodyCollider.enabled && playerCollider != null && playerCollider.enabled)
+        {
+            ColliderDistance2D colDist = bodyCollider.Distance(playerCollider);
+            if (colDist.isValid)
+            {
+                return Mathf.Max(0f, colDist.distance);
+            }
+        }
+        return Vector2.Distance(transform.position, playerTransform.position);
+    }
+
+    protected void TryAttackPlayer(PlayerController target)
+    {
+        if (isDead || target == null || target.IsDead) return;
+        if (GameManager.Instance != null && GameManager.Instance.gameState != GameState.Playing) return;
+
+        if (Time.time >= lastAttackTime + attackCooldown)
+        {
+            Attack(target);
+        }
+    }
+
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
+    {
+        HandlePlayerContact(collision.collider);
+    }
+
+    protected virtual void OnCollisionStay2D(Collision2D collision)
+    {
+        HandlePlayerContact(collision.collider);
+    }
+
+    private void HandlePlayerContact(Collider2D other)
+    {
+        if (other == null) return;
+
+        PlayerController hitPlayer = other.GetComponentInParent<PlayerController>();
+        if (hitPlayer != null)
+        {
+            TryAttackPlayer(hitPlayer);
+        }
+    }
+
     public virtual void Attack(PlayerController target)
     {
         if (target == null || target.IsDead) return;
@@ -483,9 +530,11 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void OnDrawGizmosSelected()
     {
+        Collider2D col = GetComponent<Collider2D>();
+        Vector3 center = col != null ? col.bounds.center : transform.position;
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, detectionRange);
+        Gizmos.DrawWireSphere(center, detectionRange);
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, attackRange);
+        Gizmos.DrawWireSphere(center, attackRange);
     }
 }

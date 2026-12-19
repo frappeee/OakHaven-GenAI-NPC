@@ -225,7 +225,7 @@ MonoBehaviour:
   attackCooldown: 0.6
   attackHitDelay: 0.15
   attackStopDelay: 0.15
-  attackRange: 0.8
+  attackRange: 1
   attackPoint: {fileID: 0}
   enemyLayers:
     serializedVersion: 2

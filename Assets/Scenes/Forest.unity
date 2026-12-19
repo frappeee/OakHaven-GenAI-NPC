@@ -68946,7 +68946,7 @@ MonoBehaviour:
   attackCooldown: 0.6
   attackHitDelay: 0.15
   attackStopDelay: 0.15
-  attackRange: 0.8
+  attackRange: 1
   attackPoint: {fileID: 0}
   enemyLayers:
     serializedVersion: 2
@@ -595690,6 +595690,10 @@ PrefabInstance:
     - target: {fileID: 2325158905715691130, guid: 7a38eecddda7b0741b97b91ab63d4a82, type: 3}
       propertyPath: m_Name
       value: Enemy_LesserWolf
+      objectReference: {fileID: 0}
+    - target: {fileID: 6527840691299999054, guid: 7a38eecddda7b0741b97b91ab63d4a82, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7707613781881414707, guid: 7a38eecddda7b0741b97b91ab63d4a82, type: 3}
       propertyPath: m_LocalPosition.x
